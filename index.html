@@ -382,7 +382,20 @@
         <p id="record-stats-text" class="mt-3 text-[11px] text-slate-400 font-medium">
             0 Sales • 0 Expenses loaded
         </p>
+
+        <!-- Last Saved Date (from data.json) -->
+        <p class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-semibold">
+            <i class="far fa-save"></i>
+            <span>Last updated:</span>
+            <span id="last-updated-text">—</span>
+        </p>
     </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 mt-6 text-center text-xs sm:text-sm text-slate-500 font-medium px-4">
+        <p>This is the account book of Inspire Engineering.</p>
+        <p class="mt-1">Created by <span class="font-bold text-slate-700">Pervez Bappy</span></p>
+    </footer>
 
     <!-- ==========================================
          MODAL 1: REPORT TYPE & iPHONE WHEEL PICKER
@@ -652,6 +665,27 @@
 
             document.getElementById('record-stats-text').textContent =
                 `${sales.length} Sales • ${expenses.length} Expenses loaded`;
+
+            // Last saved date: prefer data.json "lastUpdated", otherwise the latest entry date
+            const entryDates = [
+                ...sales.map(s => s.date),
+                ...expenses.map(e => e.date)
+            ].filter(Boolean).sort();
+            const lastSavedRaw = data.lastUpdated
+                || (data.settings && data.settings.lastUpdated)
+                || (entryDates.length > 0 ? entryDates[entryDates.length - 1] : '');
+            const lastUpdatedEl = document.getElementById('last-updated-text');
+            if (lastUpdatedEl) {
+                const m = String(lastSavedRaw).match(/^(\d{4})-(\d{2})-(\d{2})/);
+                if (m) {
+                    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+                    lastUpdatedEl.textContent = d.toLocaleDateString('en-GB', {
+                        day: 'numeric', month: 'long', year: 'numeric'
+                    });
+                } else {
+                    lastUpdatedEl.textContent = 'No data saved yet';
+                }
+            }
 
             // If there are dates in the dataset, default the wheel selector to the latest transaction date
             const allDates = [
